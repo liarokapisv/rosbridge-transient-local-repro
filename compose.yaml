@@ -1,0 +1,25 @@
+name: rosbridge-transient-local-repro
+
+x-ros: &ros
+  image: rosbridge-transient-local-repro
+  init: true
+  build:
+    context: .
+    args:
+      BASE_IMAGE: ${BASE_IMAGE:-ros:jazzy@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb}
+      ROSBRIDGE_REPO: ${ROSBRIDGE_REPO:-https://github.com/RobotWebTools/rosbridge_suite}
+      ROSBRIDGE_REF: ${ROSBRIDGE_REF:-2.8.0}
+
+services:
+  rosbridge:
+    <<: *ros
+    command: ros2 run rosbridge_server rosbridge_websocket
+
+  publishers:
+    <<: *ros
+    command: python3 /repro/publishers.py
+
+  clients:
+    <<: *ros
+    command: bash -c "/repro/versions.sh && python3 /repro/clients.py"
+    depends_on: [rosbridge, publishers]
